@@ -22,8 +22,7 @@ function renderStats() {
       const bar = h('i'); bar.style.height = count(t) / max * 100 + '%';
       return h('div', {}, h('b', {}, count(t) || ''), h('span', {}, bar), new Date(t).toLocaleDateString('uk', { weekday: 'short' }));
     })),
-    h('p', { className: 'note' }, 'Після правильної відповіді слово повернеться через 1, 2, 4, 8 днів і далі рідше. ' +
-      `${Core.KNOWN_AFTER} вчасні правильні відповіді поспіль, і воно вивчене. Помилка починає відлік заново.`));
+    h('p', { className: 'note' }, `Слово стає вивченим після ${Core.KNOWN_AFTER} правильних відповідей поспіль, по одній за тренування. Помилка повертає його у «Вчу».`));
   const last = Store.pref('backup');
   $('last-backup').textContent = 'Слова зберігаються лише на цьому пристрої. ' +
     (last ? `Остання копія: ${new Date(last).toLocaleDateString('uk')}.` : 'Копії ще немає.');

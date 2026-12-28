@@ -12,36 +12,25 @@
   function makeWord(en, ua, ex = '') {
     const now = Date.now();
     return { id: newId(), en: clean(en), ua: clean(ua), ex: clean(ex), status: 'new',
-      streak: 0, miss: 0, seen: 0, due: 0, created: now, updated: now };
+      streak: 0, miss: 0, seen: 0, created: now, updated: now };
   }
 
-  // ---- Інтервальні повторення ----
-  // Після кожної вчасної правильної відповіді слово повертається через довший проміжок (у днях).
-  const STEPS = [1, 2, 4, 8, 16, 32, 64];
-  const day = (now, plus = 0) => { const d = new Date(now); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + plus).getTime(); };
-  const isDue = (w, now = Date.now()) => !(w.due > now);
-  const dueAfter = (streak, now) => day(now, STEPS[Math.min(streak, STEPS.length) - 1]);
-
-  function setStatus(w, status, now = Date.now()) {
+  function setStatus(w, status) {
     if (w.status === status) return w;
-    return status === 'known'
-      ? { ...w, status, streak: KNOWN_AFTER, miss: 0, due: dueAfter(KNOWN_AFTER, now) }
-      : { ...w, status, streak: 0, due: 0 };
+    return { ...w, status, streak: 0, miss: status === 'known' ? 0 : w.miss };
   }
 
   // Правильна відповідь поволі зменшує «борг» помилок, помилка швидко збільшує.
-  // Повторення раніше строку не наближає слово до «вивченого».
-  function applyAnswer(w, ok, now = Date.now()) {
-    const r = { ...w, seen: w.seen + 1, updated: now };
-    if (!ok) return { ...r, streak: 0, miss: Math.min(6, w.miss + 2), status: 'learning', due: 0 };
+  function applyAnswer(w, ok) {
+    const r = { ...w, seen: w.seen + 1, updated: Date.now() };
+    if (!ok) return { ...r, streak: 0, miss: Math.min(6, w.miss + 2), status: 'learning' };
+    r.streak = w.streak + 1;
     r.miss = Math.max(0, w.miss - 1);
-    if (isDue(w, now)) {
-      r.streak = (w.status === 'known' ? Math.max(w.streak, KNOWN_AFTER) : w.streak) + 1;
-      r.due = dueAfter(r.streak, now);
-    }
     if (w.status !== 'known') r.status = r.streak >= KNOWN_AFTER ? 'known' : 'learning';
     return r;
   }
+
+  const day = (now, plus = 0) => { const d = new Date(now); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + plus).getTime(); };
 
   // ---- Дні занять: { '2026-12-28': кількість відповідей } ----
   const dayKey = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
@@ -51,8 +40,8 @@
     return n;
   }
 
-  // Розпочаті слова важливіші за нові, вивчені трапляються рідше.
-  const weight = w => ({ new: 1, learning: 2, known: 0.6 }[w.status]) * (1 + w.miss);
+  // Слова з помилками трапляються частіше, вивчені рідше.
+  const weight = w => (w.status === 'known' ? 0.4 : 1) * (1 + w.miss);
 
   function shuffle(a, rnd = Math.random) {
     a = a.slice();
@@ -163,7 +152,7 @@
       if (typeof w.id === 'string' && w.id && !ids.has(w.id)) r.id = w.id;
       ids.add(r.id);
       if (Object.hasOwn(STATUSES, w.status)) r.status = w.status;
-      return Object.assign(r, { streak: num(w.streak), miss: num(w.miss, 6), seen: num(w.seen), due: num(w.due), created: num(w.created), updated: num(w.updated) });
+      return Object.assign(r, { streak: num(w.streak), miss: num(w.miss, 6), seen: num(w.seen), created: num(w.created), updated: num(w.updated) });
     });
   }
   // Об'єднання: однакові слова не дублюються, лишається новіша версія.
@@ -179,6 +168,6 @@
     return { words: out, added };
   }
 
-  root.Core = { STEPS, day, isDue, dayKey, dayStreak, backupLog, isTyped, options, distinct, parseLine, parseList, toBackup, parseBackup, merge, STATUSES, KNOWN_AFTER, clean, fold, newId, makeWord, setStatus, applyAnswer, weight, shuffle, pick, plural, words };
+  root.Core = { day, dayKey, dayStreak, backupLog, isTyped, options, distinct, parseLine, parseList, toBackup, parseBackup, merge, STATUSES, KNOWN_AFTER, clean, fold, newId, makeWord, setStatus, applyAnswer, weight, shuffle, pick, plural, words };
   if (typeof module !== 'undefined') module.exports = root.Core;
 })(globalThis);

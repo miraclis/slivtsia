@@ -57,8 +57,6 @@ const actions = (...els) => $('s-actions').replaceChildren(...els);
 
 let S = null; // поточне тренування
 
-const dueWords = () => Store.words.filter(w => Core.isDue(w));
-
 function renderSetup() {
   const box = $('setup'), total = Store.words.length;
   if (!total) {
@@ -68,24 +66,18 @@ function renderSetup() {
   }
   let mode = Store.pref('mode', 'cards');
   if (!MODES[mode]) mode = 'cards';
-  const M = MODES[mode], why = M.blocked?.(), due = dueWords();
-  const fresh = due.filter(w => w.status === 'new').length, again = due.length - fresh, size = Store.pref('size', 10);
+  const M = MODES[mode], why = M.blocked?.(), size = Store.pref('size', 10);
   const seg = (options, value, pick, label) => { const b = h('div', { className: 'seg', role: 'group', 'aria-label': label }); segment(b, options, value, pick); return b; };
   const row = (name, control) => h('div', { className: 'opt-row' }, h('span', {}, name), control);
 
-  const nextDue = Math.min(...Store.words.map(w => w.due || 0));
-  const days = Math.round((Core.day(nextDue) - Core.day(Date.now())) / 864e5);
   box.replaceChildren(
-    h('div', { className: 'today' }, ...(due.length
-      ? [h('div', {}, h('strong', {}, String(again)), 'повторити'), h('div', {}, h('strong', {}, String(fresh)), Core.plural(fresh, 'нове', 'нові', 'нових'))]
-      : [h('p', {}, h('b', {}, 'На сьогодні все. '), days <= 1 ? 'Наступні слова завтра.' : `Наступні слова через ${days} ${Core.plural(days, 'день', 'дні', 'днів')}.`)])),
     seg(Object.fromEntries(Object.entries(MODES).map(([k, m]) => [k, m.name])), mode, k => { Store.setPref('mode', k); renderSetup(); }, 'Режим'),
     h('p', { className: 'note' }, why || M.about),
     M.dir ? '' : row('Напрямок', seg(DIRS, Store.pref('dir', 'en'), v => Store.setPref('dir', v), 'Напрямок')),
     row('Слів за раз', seg({ 10: '10', 20: '20', 50: '50' }, size, v => { Store.setPref('size', +v); renderSetup(); }, 'Слів за раз')),
     CAN_SPEAK ? row('Вимовляти слова', seg({ 0: 'Ні', 1: 'Так' }, Store.pref('voice', 0), v => Store.setPref('voice', +v), 'Вимовляти слова')) : '',
-    h('button', { type: 'button', className: due.length ? 'btn' : 'btn quiet', disabled: !!why, onclick: start },
-      due.length ? `Почати: ${Core.words(Math.min(size, due.length))}` : 'Повторити додатково'));
+    h('button', { type: 'button', className: 'btn', disabled: !!why, onclick: start },
+      `Почати: ${Core.words(Math.min(size, total))}`));
 }
 onView.train = renderSetup;
 
@@ -94,8 +86,8 @@ function sayAuto(w) { if (Store.pref('voice', 0)) speak(w.en); }
 
 function start() {
   hideToast();
-  const mode = Store.pref('mode', 'cards'), M = MODES[mode] || MODES.cards, due = dueWords();
-  const queue = Core.pick(due.length ? due : Store.words, Store.pref('size', 10)).map(w => ({ id: w.id, first: true }));
+  const mode = Store.pref('mode', 'cards'), M = MODES[mode] || MODES.cards;
+  const queue = Core.pick(Store.words, Store.pref('size', 10)).map(w => ({ id: w.id, first: true }));
   S = { M, dir: M.dir || Store.pref('dir', 'en'), queue, total: queue.length, done: 0, right: 0, missed: [], learned: [] };
   if (!$('session').open) $('session').showModal();
   next();
@@ -128,14 +120,13 @@ function later() { const cur = S; return () => { if (S === cur && S) next(); }; 
 function answer(ok) { record(ok); next(); }
 
 function finish() {
-  const left = dueWords().length;
   const list = ws => ws.map(w => w.en).join(', ');
   $('s-body').replaceChildren(h('div', { className: 'result' },
     h('strong', {}, `${S.right}/${S.total}`),
     h('h2', {}, S.missed.length ? 'Правильно з першого разу' : 'Усе правильно!'),
     S.missed.length > 0 && h('p', {}, `Ці слова з'являтимуться частіше: ${list(S.missed)}`),
     S.learned.length > 0 && h('p', {}, `Тепер вивчені: ${list(S.learned)}`)));
-  actions(h('button', { type: 'button', className: 'btn', onclick: start }, left ? `Ще ${Core.words(Math.min(left, Store.pref('size', 10)))}` : 'Повторити додатково'),
+  actions(h('button', { type: 'button', className: 'btn', onclick: start }, 'Ще раз'),
     h('button', { type: 'button', className: 'btn quiet', onclick: () => $('session').close() }, 'Готово'));
 }
 $('session').addEventListener('close', () => { S = null; if (CAN_SPEAK) speechSynthesis.cancel(); $('s-body').replaceChildren(); actions(); onView[view]?.(); });
