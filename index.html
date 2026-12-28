@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Слівця</title>
+<meta name="claude:search" content="Мобільний застосунок українською для вивчення англійських слів. Людина додає слова з перекладом по одному або списком, шукає й фільтрує їх, тренується на картках, тестах і письмі та бачить прогрес. Мінімалістичний вигляд із синім акентом. Інші назви: словник, флешкартки, vocabulary trainer, flashcards.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Слівця">
+<script>try{const t=JSON.parse(localStorage.getItem('slova.prefs')||'{}').theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<p id="notice" class="notice" hidden></p>
+
+<main id="view-words" class="view">
+  <h1>Слова <span id="count" class="count"></span></h1>
+  <div id="tools">
+    <input id="search" type="search" placeholder="Пошук" aria-label="Пошук слів" autocomplete="off" autocapitalize="off" enterkeyhint="search">
+    <div id="filters" class="chips" role="group" aria-label="Фільтр за статусом" hidden></div>
+  </div>
+  <ul id="list"></ul>
+  <button id="more" class="btn quiet" hidden>Показати ще</button>
+  <div id="empty" class="empty" hidden></div>
+</main>
+
+<main id="view-train" class="view" hidden>
+  <h1>Тренування</h1>
+  <div id="setup"></div>
+</main>
+
+<main id="view-stats" class="view" hidden>
+  <h1>Прогрес</h1>
+  <div id="stats"></div>
+  <h2>Список із нотаток</h2>
+  <button type="button" class="btn quiet" data-import>Вставити список слів</button>
+  <h2>Резервна копія</h2>
+  <p id="last-backup" class="note"></p>
+  <button type="button" id="b-file" class="btn quiet">Зберегти копію у файл</button>
+  <button type="button" id="b-copy" class="btn quiet">Скопіювати як текст</button>
+  <button type="button" id="b-restore" class="btn quiet">Відновити з копії</button>
+  <h2>Тема</h2>
+  <div id="theme" class="seg" role="group" aria-label="Тема"></div>
+</main>
+
+<nav id="nav">
+  <button data-view="words"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Слова</button>
+  <button data-view="train"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="12" height="14" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v11"/></svg>Тренування</button>
+  <button data-view="stats"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V4M19 20v-9"/></svg>Прогрес</button>
+  <button id="add" aria-label="Додати слово"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</nav>
+
+<dialog id="sheet-word" class="sheet" aria-labelledby="word-title">
+  <form id="word-form" autocomplete="off" novalidate>
+    <header><h2 id="word-title">Нове слово</h2><button type="button" class="x" data-close aria-label="Закрити">×</button></header>
+    <label for="f-en">Англійською</label>
+    <input id="f-en" lang="en" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="curious">
+    <p id="dup" class="hint" hidden></p>
+    <label for="f-ua">Переклад</label>
+    <input id="f-ua" lang="uk" autocapitalize="off" enterkeyhint="done" placeholder="допитливий">
+    <label for="f-ex">Приклад речення <span class="opt">за бажанням</span></label>
+    <input id="f-ex" lang="en" enterkeyhint="done" placeholder="She is curious about everything.">
+    <fieldset id="f-status" hidden><legend>Статус</legend><div class="seg" id="status-seg"></div></fieldset>
+    <p id="word-msg" class="msg" role="status"></p>
+    <button id="word-save" class="btn">Зберегти</button>
+    <button id="word-list" type="button" class="btn link" data-import>Вставити список із нотаток</button>
+    <button id="word-delete" type="button" class="btn danger" hidden>Видалити слово</button>
+  </form>
+</dialog>
+
+<dialog id="sheet-import" class="sheet tall" aria-labelledby="imp-title">
+  <header><h2 id="imp-title">Список із нотаток</h2><button type="button" class="x" data-close aria-label="Закрити">×</button></header>
+  <div id="imp-edit">
+    <label for="imp-text">Кожне слово з нового рядка: word - переклад</label>
+    <textarea id="imp-text" rows="8" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="curious - допитливий&#10;to look after - доглядати"></textarea>
+    <p id="imp-msg" class="msg err" role="status"></p>
+    <button type="button" id="imp-check" class="btn">Перевірити</button>
+  </div>
+  <div id="imp-preview" hidden>
+    <p id="imp-sum" class="note"></p>
+    <div id="imp-list"></div>
+    <div class="foot">
+      <button type="button" id="imp-save" class="btn"></button>
+      <button type="button" id="imp-back" class="btn link">Назад до тексту</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="sheet-restore" class="sheet" aria-labelledby="res-title">
+  <header><h2 id="res-title">Відновити з копії</h2><button type="button" class="x" data-close aria-label="Закрити">×</button></header>
+  <div id="res-pick">
+    <input id="res-file" type="file" class="sr">
+    <label for="res-file" class="btn as-btn">Вибрати файл</label>
+    <label for="res-text">Або вставте скопійований текст копії</label>
+    <textarea id="res-text" rows="4" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <p id="res-msg" class="msg err" role="status"></p>
+    <button type="button" id="res-read" class="btn quiet">Прочитати текст</button>
+  </div>
+  <div id="res-choose" hidden>
+    <p id="res-sum"></p>
+    <button type="button" id="res-merge" class="btn">Додати до моїх слів</button>
+    <button type="button" id="res-replace" class="btn danger">Замінити всі мої слова</button>
+  </div>
+</dialog>
+
+<dialog id="session" aria-label="Тренування">
+  <header>
+    <button type="button" class="x" data-close aria-label="Завершити тренування">×</button>
+    <div class="bar"><i id="s-bar"></i></div>
+    <span id="s-count"></span>
+  </header>
+  <div id="s-body"></div>
+  <div id="s-actions"></div>
+</dialog>
+
+<div id="toast" popover="manual" role="status"></div>
+
+<script src="core.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="train.js"></script>
+<script src="modes.js"></script>
+<script src="data.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>
