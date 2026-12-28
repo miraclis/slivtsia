@@ -4,15 +4,26 @@
 function renderStats() {
   const all = Store.words, n = s => all.filter(w => w.status === s).length;
   const known = n('known'), pct = all.length ? Math.floor(known / all.length * 100) : 0;
+  const log = Store.log, now = Date.now(), week = [6, 5, 4, 3, 2, 1, 0].map(i => Core.day(now, -i));
+  const count = t => log[Core.dayKey(t)] || 0, max = Math.max(1, ...week.map(count)), run = Core.dayStreak(log);
   $('stats').replaceChildren(
-    h('p', { className: 'big' }, h('strong', {}, String(known)), ` з ${all.length} вивчено`),
+    h('div', { className: 'today' },
+      h('div', {}, h('strong', {}, String(all.length)), 'усього'),
+      h('div', {}, h('strong', {}, String(known)), 'вивчено'),
+      h('div', {}, h('strong', {}, String(run)), Core.plural(run, 'день', 'дні', 'днів') + ' поспіль')),
     h('div', { className: 'stack', role: 'img', 'aria-label': `Вивчено ${pct}%` }, ...['known', 'learning', 'new'].map(s => {
       const i = h('i', { className: s }); i.style.flexGrow = n(s); return i;
     })),
     h('div', { className: 'legend' }, ...['known', 'learning', 'new'].map(s =>
       h('button', { type: 'button', onclick: () => { filter = s; $('search').value = ''; show('words'); } },
-        h('i', { className: s }), h('span', {}, Core.STATUSES[s]), h('b', {}, String(n(s)))))),
-    h('p', { className: 'note' }, `Слово стає вивченим після ${Core.KNOWN_AFTER} правильних відповідей поспіль, по одній за тренування. Помилка повертає його у «Вчу».`));
+        h('i', { className: s }), Core.STATUSES[s] + ' ', h('b', {}, String(n(s)))))),
+    h('h2', {}, 'Відповіді за тиждень'),
+    h('div', { className: 'week' }, ...week.map(t => {
+      const bar = h('i'); bar.style.height = count(t) / max * 100 + '%';
+      return h('div', {}, h('b', {}, count(t) || ''), h('span', {}, bar), new Date(t).toLocaleDateString('uk', { weekday: 'short' }));
+    })),
+    h('p', { className: 'note' }, 'Після правильної відповіді слово повернеться через 1, 2, 4, 8 днів і далі рідше. ' +
+      `${Core.KNOWN_AFTER} вчасні правильні відповіді поспіль, і воно вивчене. Помилка починає відлік заново.`));
   const last = Store.pref('backup');
   $('last-backup').textContent = 'Слова зберігаються лише на цьому пристрої. ' +
     (last ? `Остання копія: ${new Date(last).toLocaleDateString('uk')}.` : 'Копії ще немає.');
@@ -83,7 +94,7 @@ function backupDone(text) { Store.setPref('backup', Date.now()); renderStats(); 
 $('b-file').addEventListener('click', async () => {
   const d = new Date(), p = n => String(n).padStart(2, '0');
   const name = `slivtsia-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`;
-  const file = new File([Core.toBackup(Store.words)], name, { type: 'application/json' });
+  const file = new File([Core.toBackup(Store.words, Store.log)], name, { type: 'application/json' });
   // На телефоні відкриваємо меню «Поділитися»: звідти копію можна покласти у Файли, хмару чи надіслати собі.
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); return backupDone('Копію збережено'); }
@@ -97,12 +108,12 @@ $('b-file').addEventListener('click', async () => {
 });
 
 $('b-copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(Core.toBackup(Store.words)); }
+  try { await navigator.clipboard.writeText(Core.toBackup(Store.words, Store.log)); }
   catch { return toast('Не вдалося скопіювати'); }
   backupDone('Скопійовано. Вставте текст у нотатки чи лист собі');
 });
 
-let restoring = null;
+let restoring = null, restoringLog = {};
 $('b-restore').addEventListener('click', () => {
   hideToast();
   restoring = null;
@@ -114,6 +125,7 @@ function offer(text) {
   const ws = Core.parseBackup(text);
   if (!ws?.length) { $('res-msg').textContent = ws ? 'У цій копії немає слів' : 'Це не схоже на копію зі «Слівець»'; return; }
   restoring = ws;
+  restoringLog = Core.backupLog(text);
   const mine = Store.words.length, { added } = Core.merge(Store.words, ws);
   $('res-sum').textContent = `У копії ${Core.words(ws.length)}.` + (mine ? ` Нових для цього пристрою: ${added}. Зараз тут ${Core.words(mine)}.` : '');
   $('res-merge').textContent = mine ? 'Додати до моїх слів' : 'Відновити';
@@ -128,10 +140,12 @@ $('res-file').addEventListener('change', async e => {
 });
 $('res-read').addEventListener('click', () => offer($('res-text').value.trim()));
 function restore(next, text) {
-  const before = Store.words;
+  const before = Store.words, log = Store.log;
   if (!saved(Store.replaceAll(next))) return Store.replaceAll(before);
+  Store.mergeLog(restoringLog);
+  onView[view]?.();
   $('sheet-restore').close();
-  toast(text, () => Store.replaceAll(before));
+  toast(text, () => { Store.setPref('log', log); Store.replaceAll(before); });
 }
 $('res-merge').addEventListener('click', () => {
   const m = Core.merge(Store.words, restoring);
@@ -141,7 +155,7 @@ $('res-replace').addEventListener('click', () => restore(restoring, `Відно�
 
 // ---- Тема ----
 function paintBar() { document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor; }
-segment($('theme'), { auto: 'Як у системі', light: 'Світла', dark: 'Темна' }, Store.pref('theme', 'auto'), t => {
+segment($('theme'), { dark: 'Темна', light: 'Світла', auto: 'Як у системі' }, Store.pref('theme', 'dark'), t => {
   Store.setPref('theme', t);
   if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
   paintBar();

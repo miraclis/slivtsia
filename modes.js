@@ -11,6 +11,7 @@ MODES.quiz = {
     const buttons = Core.options(w, Store.words, from, to).map(o =>
       h('button', { type: 'button', className: 'btn quiet', lang: to === 'en' ? 'en' : 'uk', onclick: e => choose(e.currentTarget, o) }, o));
     let done = false;
+    if (dir === 'en') { ask.append(speaker(w.en)); sayAuto(w); }
     const choose = (b, o) => {
       if (done) return;
       done = true;
@@ -20,9 +21,10 @@ MODES.quiz = {
         if (x.textContent === w[to]) x.className = 'btn ok'; else if (x === b) x.className = 'btn bad'; else x.classList.add('faded');
       });
       record(ok);
+      if (dir === 'ua') sayAuto(w);
       if (ok) { ask.append(h('p', { className: 'verdict good', role: 'status' }, 'Правильно')); setTimeout(go, 750); }
       else {
-        ask.append(h('p', { className: 'verdict', role: 'status' }, `Правильно: ${w[to]}`), w.ex && h('p', { className: 'note', lang: 'en' }, w.ex) || '');
+        ask.append(h('p', { className: 'verdict', role: 'status' }, `Правильно: ${w[to]}`), w.ex && h('p', { className: 'note', lang: 'en' }, w.ex) || '', dir === 'ua' ? speaker(w.en) : '');
         $('s-actions').append(nextButton(go));
       }
     };
@@ -60,8 +62,9 @@ MODES.type = {
       record(ok);
       res.replaceChildren(h('p', { className: ok ? 'verdict good' : 'verdict' }, ok ? 'Правильно' : 'Правильно: ', !ok && h('span', { lang: 'en' }, w.en)),
         w.ex && h('p', { className: 'note', lang: 'en' }, w.ex) || '');
+      sayAuto(w);
       if (ok) { actions(); setTimeout(step, 900); }
-      else { go = step; actions(nextButton(step)); }
+      else { res.append(speaker(w.en)); go = step; actions(nextButton(step)); }
     };
     form.onsubmit = e => { e.preventDefault(); check(false); };
     const keep = e => e.preventDefault();

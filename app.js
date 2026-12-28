@@ -33,6 +33,27 @@ function saved(ok) {
   return ok;
 }
 
+// Вимова: голос самого телефона, інтернет не потрібен, якщо англійський голос установлено
+const CAN_SPEAK = 'speechSynthesis' in window;
+function speak(text) {
+  if (!CAN_SPEAK) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s*[\/;]\s*/g, ', '));
+  const voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  u.lang = 'en-US';
+  const v = voices.find(v => /^en[-_]US/i.test(v.lang) && v.localService) || voices.find(v => v.localService) || voices[0];
+  if (v) { u.voice = v; u.lang = v.lang; }
+  u.rate = .95;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+if (CAN_SPEAK) speechSynthesis.getVoices(); // браузер завантажує голоси заздалегідь
+function speaker(en) {
+  if (!CAN_SPEAK) return '';
+  const b = h('button', { type: 'button', className: 'say', 'aria-label': `Вимовити ${en}`, onpointerdown: e => e.preventDefault(), onclick: () => speak(en) });
+  b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10zM16 9.500a4 4 0 0 1 0 5M18.500 7a8 8 0 0 1 0 10"/></svg>';
+  return b;
+}
+
 // Вкладки
 let view = 'words';
 const onView = {};
@@ -90,8 +111,8 @@ function renderList() {
     (!q || Core.fold(w.en + '\n' + w.ua + '\n' + w.ex).includes(q)));
   $('list').replaceChildren(...found.slice(0, limit).map(w =>
     h('li', {}, h('button', { type: 'button', onclick: () => openWord(w.id) },
-      h('div', {}, h('b', { lang: 'en' }, w.en), h('span', {}, w.ua)),
-      h('em', { className: w.status }, Core.STATUSES[w.status])))));
+      h('i', { className: w.status, title: Core.STATUSES[w.status], role: 'img', 'aria-label': Core.STATUSES[w.status] }),
+      h('div', {}, h('b', { lang: 'en' }, w.en), h('span', {}, w.ua))), speaker(w.en))));
   $('more').hidden = found.length <= limit;
 
   const e = $('empty');

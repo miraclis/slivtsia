@@ -1,5 +1,5 @@
 // Офлайн. Після будь-якої зміни файлів збільште VERSION, інакше телефон показуватиме стару версію.
-const VERSION = 'slova-2';
+const VERSION = 'slova-3';
 const FILES = ['./', 'style.css', 'core.js', 'store.js', 'app.js', 'train.js', 'modes.js', 'data.js', 'boot.js', 'manifest.webmanifest',
   'fonts/onest-latin.woff2', 'fonts/onest-cyrillic.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-180.png'];
 

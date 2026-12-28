@@ -34,6 +34,14 @@ const Store = (() => {
     findSame(en, exceptId) { const k = Core.fold(en); return k && list.find(w => w.id !== exceptId && Core.fold(w.en) === k); },
     pref: (k, d) => prefs[k] ?? d,
     setPref(k, v) { prefs = { ...prefs, [k]: v }; write(PREFS, prefs); },
+    // Скільки відповідей дано кожного дня
+    get log() { return prefs.log || {}; },
+    logAnswer() { const k = Core.dayKey(Date.now()); this.setPref('log', { ...this.log, [k]: (this.log[k] || 0) + 1 }); },
+    mergeLog(other) {
+      const l = { ...this.log };
+      for (const k in other) l[k] = Math.max(l[k] || 0, other[k]);
+      this.setPref('log', l);
+    },
     onChange: f => subs.push(f)
   };
 })();
