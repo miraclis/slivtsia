@@ -1,10 +1,13 @@
 @font-face{font-family:Onest;src:url(fonts/onest-cyrillic.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Onest;src:url(fonts/onest-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
-/* Темна тема основна; світла або системна вмикаються в «Прогресі». */
-:root{color-scheme:light;--bg:#fff;--soft:#f3f3f5;--up:#fff;--line:#e4e4e8;--ink:#17181c;--dim:#62646e;--pen:#4453c9;--on-pen:#fff;--ok:#14774c;--ok-bg:#ddf2e6;--bad:#b83232;--bad-bg:#fae3e1;--mid:#805600;--mid-bg:#fdeec9;--s-new:#a9abb5;--s-learning:#d9992a;--s-known:#2c9a68}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c0d10;--soft:#16181d;--up:#272a32;--line:#20232a;--ink:#e6e7ec;--dim:#8d909c;--pen:#8e9bf0;--on-pen:#0e1022;--ok:#6fce9f;--ok-bg:#13291f;--bad:#ee8f87;--bad-bg:#321a1a;--mid:#e0b45c;--mid-bg:#2c2412;--s-new:#555966;--s-learning:#d9a13b;--s-known:#4fb585}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0c0d10;--soft:#16181d;--up:#272a32;--line:#20232a;--ink:#e6e7ec;--dim:#8d909c;--pen:#8e9bf0;--on-pen:#0e1022;--ok:#6fce9f;--ok-bg:#13291f;--bad:#ee8f87;--bad-bg:#321a1a;--mid:#e0b45c;--mid-bg:#2c2412;--s-new:#555966;--s-learning:#d9a13b;--s-known:#4fb585}
+@font-face{font-family:Caveat;src:url(fonts/caveat-cyrillic.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491}
+@font-face{font-family:Caveat;src:url(fonts/caveat-latin.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+
+/* Темна тема: шкільна дошка й крейда. Світла: папір. Перемикач у «Прогресі». */
+:root{color-scheme:light;--hand:Caveat,"Segoe Print",cursive;--rough:14px 10px 16px 9px/10px 16px 9px 14px;--bg:#f6f1e1;--soft:#ebe4cf;--up:#fffdf5;--line:#dcd3b9;--ink:#22332d;--dim:#5b6a62;--pen:#1f6350;--on-pen:#fffbea;--ok:#1d6b43;--ok-bg:#d3ebcd;--bad:#a83a2c;--bad-bg:#f8d8cf;--mid:#7d5600;--mid-bg:#fbe7b0;--s-new:#a5a996;--s-learning:#d9992a;--s-known:#2f9a62;--ledge:#c79a67}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#22483e;--soft:#2c574b;--up:#40705f;--line:#38655a;--ink:#f6f2e3;--dim:#b3cdc0;--pen:#ffd866;--on-pen:#2b2508;--ok:#b4efb9;--ok-bg:#35754f;--bad:#ffc0b2;--bad-bg:#74403a;--mid:#ffd866;--mid-bg:#4d5230;--s-new:#d3ddd4;--s-learning:#ffc93f;--s-known:#7be39b;--ledge:#b98757}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#22483e;--soft:#2c574b;--up:#40705f;--line:#38655a;--ink:#f6f2e3;--dim:#b3cdc0;--pen:#ffd866;--on-pen:#2b2508;--ok:#b4efb9;--ok-bg:#35754f;--bad:#ffc0b2;--bad-bg:#74403a;--mid:#ffd866;--mid-bg:#4d5230;--s-new:#d3ddd4;--s-learning:#ffc93f;--s-known:#7be39b;--ledge:#b98757}
 
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -155,5 +158,41 @@ fieldset{border:0;margin:0;padding:0}
 #toast:popover-open{display:flex;align-items:center;gap:4px;min-height:44px}
 #toast span{padding:8px 8px 8px 0}
 #toast button{min-height:44px;padding:0 8px;font-weight:600;color:var(--pen)}
+
+/* ---- Дошка, крейда, папір ---- */
+body::before{content:"";position:fixed;z-index:1;inset:0 0 auto;height:env(safe-area-inset-top);background:#22483e}
+h1{font:700 38px/1 var(--hand);margin-bottom:14px;width:fit-content}
+h1::after{content:"";display:block;width:100%;height:8px;margin-top:2px;background:var(--pen);-webkit-mask:var(--stroke) 0/100% 100%;mask:var(--stroke) 0/100% 100%}
+:root{--stroke:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5C22 2 40 6 60 3.500S96 3 110 4.500' fill='none' stroke='%23000' stroke-width='2.600' stroke-linecap='round'/%3E%3C/svg%3E")}
+.count{font-size:30px}
+.sheet h2,.empty h2{font:700 28px/1.1 var(--hand)}
+.today strong,.result strong{font-family:var(--hand);font-weight:700}
+.today strong{font-size:44px;line-height:1}
+.result strong{font-size:84px;line-height:1;color:var(--pen)}
+.btn{border-radius:var(--rough)}
+.btn.quiet{background:none;border:1.5px solid var(--dim)}
+#s-actions .btn.quiet{background:var(--soft);border-color:transparent}
+#nav{border-top:5px solid var(--ledge)}
+#nav #add{border-radius:var(--rough)}
+
+/* Паперова картка */
+.face,.ask{--ink:#24302b;--dim:#66716a;--ok:#1d6b43;--bad:#ad3827;color:var(--ink);background:#fdf9ea linear-gradient(#e58a7a,#e58a7a) 0 46px/100% 1.5px no-repeat;border:0;border-radius:8px;box-shadow:0 2px 0 #0002,0 8px 18px #0003}
+.face{background:linear-gradient(#e58a7a,#e58a7a) 0 46px/100% 1.5px no-repeat,repeating-linear-gradient(#0000 0 32px,#9cc3cf66 32px 33px) 0 47px no-repeat,#fdf9ea}
+.deck::before{content:"";position:absolute;inset:4px;border-radius:8px;background:#e9dfc0;transform:rotate(-2.500deg)}
+.deck .say{color:#66716a}
+.ask{position:relative;margin:auto 4px;padding:62px 18px 22px}
+.face{padding-top:52px}
+.face strong,.ask strong{font:700 clamp(36px,11vw,50px)/1.05 var(--hand)}
+.face small{font-size:16px}
+[data-to=ok] .face{background:#d3ebc4}
+[data-to=bad] .face{background:#f9cfc4}
+.ask .say{color:var(--dim)}
+#t-form .ask{margin-block:auto 14px}
+#session{background:linear-gradient(#22483e,#22483e) 0 0/100% env(safe-area-inset-top) no-repeat,var(--bg)}
+
+/* Малюнок крейдою */
+.doodle{display:block;width:min(100%,300px);height:auto;margin:34px auto 0;color:var(--ink);opacity:.8;stroke-width:2.2}
+.doodle text{font:700 52px var(--hand);fill:currentColor;stroke:none}
+.doodle .y{color:var(--pen)}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

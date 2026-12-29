@@ -77,7 +77,7 @@ function renderSetup() {
     row('Слів за раз', seg({ 10: '10', 20: '20', 50: '50' }, size, v => { Store.setPref('size', +v); renderSetup(); }, 'Слів за раз')),
     CAN_SPEAK ? row('Вимовляти слова', seg({ 0: 'Ні', 1: 'Так' }, Store.pref('voice', 0), v => Store.setPref('voice', +v), 'Вимовляти слова')) : '',
     h('button', { type: 'button', className: 'btn', disabled: !!why, onclick: start },
-      `Почати: ${Core.words(Math.min(size, total))}`));
+      `Почати: ${Core.words(Math.min(size, total))}`), doodle());
 }
 onView.train = renderSetup;
 

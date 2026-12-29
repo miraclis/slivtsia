@@ -7,4 +7,4 @@
 - **Локальний запуск:** `python3 -m http.server` у цій папці, далі http://localhost:8000
 
 `core.js` логіка, `store.js` збереження, `app.js` список і додавання, `train.js` і `modes.js` тренування, `data.js` прогрес, імпорт і копії, `boot.js` запуск, `sw.js` офлайн.
-Шрифт Onest, ліцензія у `fonts/LICENSE.txt`.
+Шрифти Onest і Caveat, ліцензії в папці `fonts`.

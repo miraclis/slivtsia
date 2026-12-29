@@ -1,7 +1,7 @@
 // Офлайн. Після будь-якої зміни файлів збільште VERSION, інакше телефон показуватиме стару версію.
-const VERSION = 'slova-4';
+const VERSION = 'slova-5';
 const FILES = ['./', 'style.css', 'core.js', 'store.js', 'app.js', 'train.js', 'modes.js', 'data.js', 'boot.js', 'manifest.webmanifest',
-  'fonts/onest-latin.woff2', 'fonts/onest-cyrillic.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-180.png'];
+  'fonts/caveat-latin.woff2', 'fonts/caveat-cyrillic.woff2', 'fonts/onest-latin.woff2', 'fonts/onest-cyrillic.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-180.png'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));

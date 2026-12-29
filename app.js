@@ -54,6 +54,17 @@ function speaker(en) {
   return b;
 }
 
+// Малюнок крейдою для порожніх місць
+function doodle() {
+  const d = h('div', { 'aria-hidden': 'true' });
+  d.innerHTML = `<svg class="doodle" viewBox="0 0 300 130">
+    <g transform="rotate(-6 70 65)"><path d="M32 22C54 19 88 21 108 20c2 28 1 60 2 88-26 2-52 0-78 2-1-30 1-58 0-88z"/><text x="71" y="82" text-anchor="middle">Aa</text></g>
+    <g class="y"><path d="M128 58c14-12 30-12 43-1M172 44c1 5 0 9 0 14-5 0-9 1-14 0"/><path d="M172 78c-14 12-30 12-43 1M128 92c-1-5 0-9 0-14 5 0 9-1 14 0"/></g>
+    <g transform="rotate(5 230 65)"><path d="M191 21c26 1 52-2 78 0 1 30-1 59 1 88-27 1-52 2-79 0 1-29-1-59 0-88z"/><text x="230" y="82" text-anchor="middle">Яя</text></g>
+    <path class="y" d="M18 12l3 8M8 22l8 3M284 118l-3-8M294 107l-8-3"/></svg>`;
+  return d;
+}
+
 // Вкладки
 let view = 'words';
 const onView = {};
@@ -121,7 +132,7 @@ function renderList() {
     e.replaceChildren(h('h2', {}, 'Тут будуть ваші слова'),
       h('p', {}, 'Додайте перше: англійське слово й переклад.'),
       h('button', { type: 'button', className: 'btn', onclick: () => openWord() }, 'Додати слово'),
-      ...emptyActions.map(f => f()));
+      ...emptyActions.map(f => f()), doodle());
   } else if (!found.length) {
     e.replaceChildren(h('h2', {}, 'Нічого не знайдено'), h('p', {}, q ? 'Спробуйте інший запит або фільтр.' : 'Слів із цим статусом поки немає.'));
   }
